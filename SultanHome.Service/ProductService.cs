@@ -38,6 +38,16 @@ namespace SultanHome.Service
             return products;
         }
 
+        public List<Product> GetAllForSite()
+        {
+            List<Product> products = ProductRepository.Instance.GetAllForSite();
+            foreach(Product prd in products)
+            {
+                prd.ImageForWeb = FileServer.GetProductFileByByteArray(prd.Id);
+            }
+            return products;
+        }
+
         public Product GetById(int id)
         {
             return ProductRepository.Instance.GetById(id);

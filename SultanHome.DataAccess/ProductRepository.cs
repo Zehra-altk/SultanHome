@@ -51,6 +51,21 @@ namespace SultanHome.DataAccess
             }
         }
 
+        public List<Product> GetAllForSite()
+        {
+             using (SultanHomeContext ctx = new SultanHomeContext())
+            {
+                return ctx.Product
+                      .Include(x => x.Category)
+                      .Select(x => new Product()
+                      {
+                          Id = x.Id,
+                          Name = x.Name,
+                          SalesPrice = x.SalesPrice,
+                      }).ToList();
+            }
+        }
+
         public Product GetById(int id)
         {
             using (SultanHomeContext ctx = new SultanHomeContext())

@@ -2,6 +2,7 @@ using BlazorBootstrap;
 using SultanHome.BlazorUI.Components;
 using SultanHome.BlazorUI.Services;
 using SultanHome.BlazorUI.Services.Admin;
+using SultanHome.BlazorUI.Services.Client;
 using SultanHome.BlazorUI.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ModalService>();
 builder.Services.AddScoped<ToastService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<ProductClientService>();
 
 var app = builder.Build();
 
