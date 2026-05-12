@@ -1,0 +1,302 @@
+﻿@page "/admin/products"
+@using SultanHome.BlazorUI.Services.Admin
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-lg-12">
+        <section class="panel">
+            <header class="panel-heading" style="display:flex;justify-content:space-between">
+                <h3>Products</h3>
+                <button class="btn btn-primary" @onclick="UrunEklemeModaliAc">Yeni Ürün</button>
+            </header>
+            <br />
+            <table class="table table-striped table-advance table-hover">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Description</th>
+                        <th>Sales Price</th>
+                        <th>Stock</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (products == null)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center">No Data</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (SultanHome.Entity.Product prd in products)
+                        {
+                            <tr>
+                                <td>@prd.Name</td>
+                                <td>@prd.Description</td>
+                                <td>@prd.SalesPrice</td>
+                                <td>@prd.Stock</td>
+                                <td>@prd.CategoryName</td>
+                                <td></td>
+                                <td>
+                                    <button class="btn btn-info btn-xs" @onclick="() => ShowPreviewProductModal(prd)"><i class="icon-eye-open"></i></button>
+                                    <button class="btn btn-primary btn-xs" @onclick="() => ShowEditProductModal(prd)"><i class="icon-pencil"></i></button>
+                                    <button class="btn btn-danger btn-xs" @onclick="() => ShowDeleteProductModal(prd)"><i class="icon-trash"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+        </section>
+    </div>
+</div>
+
+<Modal @ref="_modal">
+    <HeaderTemplate>
+        <b>Yeni Ürün Tanımı</b>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <div class="form-group">
+            <label>Ürün Adı <span class="badge-danger">*</span></label>
+            <input type="text" class="form-control" placeholder="Ürün adı giriniz" @bind-value="addPrd.Name" required>
+        </div>
+        <div class="form-group">
+            <label>Açıklama</label>
+            <input type="text" class="form-control" placeholder="Açıklama giriniz" @bind-value="addPrd.Description">
+        </div>
+        <div class="form-group">
+            <label>Fiyatı</label>
+            <input type="number" min="1" class="form-control" placeholder="Fiyat giriniz" @bind-value="addPrd.SalesPrice">
+        </div>
+        <div class="form-group">
+            <label>Stok</label>
+            <input type="number" min="0" class="form-control" placeholder="Stok giriniz" @bind-value="addPrd.Stock">
+        </div>
+        <div class="form-group">
+            <label>Kategori <span>*</span></label>
+            <select @bind="addPrd.CategoryId" class="form-control">
+                @if (categories != null)
+                {
+                    foreach (SultanHome.Entity.Category ctg in categories)
+                    {
+                        <option value="@ctg.Id">@ctg.Name</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Ürün Görseli</label>
+            <InputFile class="form-control" OnChange="ProductImageChanged" />
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <div style="display:flex;justify-content:space-between;width:100%">
+            <p>* ile işaretlenmiş alanlar zorunludur.</p>
+            <div>
+                <Button class="btn btn-danger" @onclick="() => HideModal(_modal)">Vazgeç</Button>
+                <Button class="btn btn-success" @onclick="AddProduct">Kaydet</Button>
+            </div>
+        </div>
+
+    </FooterTemplate>
+</Modal>
+
+<Modal @ref="_deleteProductModal">
+    <HeaderTemplate>
+        <b>Ürün Silme İşlemi</b>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <p>@delPrd.Name ürününü silmek istediğinize emin misiniz?</p>
+    </BodyTemplate>
+    <FooterTemplate>
+        <Button class="btn btn-danger" @onclick="() => HideModal(_deleteProductModal)">Vazgeç</Button>
+        <Button class="btn btn-success" @onclick="DeleteProduct">Sil</Button>
+    </FooterTemplate>
+</Modal>
+
+<Modal @ref="_previewProductModal">
+    <HeaderTemplate>
+        <b>@previewPrd.Name</b>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <div class="row">
+            <div class="col-md-12">
+                @if (string.IsNullOrEmpty(previewImage))
+                {
+                    <p>Ürün görseli bulunamamıştır</p>
+                }
+                else
+                {
+                    <img src="@previewImage" style="width:465px;" />
+                }                
+            </div>
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <Button class="btn btn-danger" @onclick="() => HideModal(_previewProductModal)">Kapat</Button>
+    </FooterTemplate>
+</Modal>
+
+<Toasts AutoHide="true" Delay="3000" ShowCloseButton="true" Placement="ToastsPlacement.TopRight"></Toasts>
+
+@code {
+    Modal _modal = default!;
+    Modal _deleteProductModal = default!;
+    Modal _previewProductModal = default!;
+    List<SultanHome.Entity.Product> products = new();
+    List<SultanHome.Entity.Category> categories = new();
+    SultanHome.Entity.Product addPrd = new() { Name = "" };
+    SultanHome.Entity.Product delPrd;
+    SultanHome.Entity.Product previewPrd;
+    IBrowserFile selectedProductImage;
+    string previewImage;
+
+    private void ProductImageChanged(InputFileChangeEventArgs e)
+    {
+        selectedProductImage = e.File;
+    }
+
+    public async Task UrunEklemeModaliAc()
+    {
+        if (categories is null || categories.Count == 0)
+        {
+            categories = await _categoryService.GetCategories();
+        }
+        await _modal.ShowAsync();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await _productService.GetProducts();
+    }
+
+    private async Task AfterAddOrUpdate()
+    {
+        await _modal.HideAsync();
+        addPrd = new Entity.Product() { Name = "" };
+        products = await _productService.GetProducts();
+    }
+
+    public async Task AddProduct()
+    {
+        if (string.IsNullOrWhiteSpace(addPrd.Name))
+        {
+            ShowErrorNotify("Lütfen ürün adı giriniz!");
+            return;
+        }
+        if (addPrd.CategoryId == 0)
+        {
+            ShowErrorNotify("Lütfen kategori seçiniz!");
+            return;
+        }
+
+        if (selectedProductImage != null)
+        {
+            Stream stream = selectedProductImage.OpenReadStream();
+            MemoryStream ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            stream.Close();
+
+            addPrd.ImageForWeb = ms.ToArray();
+        }
+
+        if (addPrd.Id > 0)
+        {
+            //Ürün düzenleme işlemi yapılıyordur, bu durumda update metoduna gidelim
+            bool sonuc = await _productService.UpdateProduct(addPrd);
+            if (sonuc)
+            {
+                await AfterAddOrUpdate();
+                ShowSuccesNotify("Ürün başarılı bir şekilde güncellenmiştir!");
+            }
+            else
+            {
+                ShowErrorNotify("Ürün güncellenirken bir sorun oluştu!");
+            }
+        }
+        else
+        {
+            bool sonuc = await _productService.AddProduct(addPrd);
+            if (sonuc)
+            {
+                await AfterAddOrUpdate();
+                ShowSuccesNotify("Ürün sisteme kayıt edilmiştir!");
+            }
+            else
+            {
+                ShowErrorNotify("Ürün sisteme kayıt edilirken bir sorun oluştu!");
+            }
+        }
+    }
+
+    private async Task ShowEditProductModal(SultanHome.Entity.Product prd)
+    {
+        addPrd = prd;
+        await UrunEklemeModaliAc();
+    }
+
+    private async Task ShowDeleteProductModal(SultanHome.Entity.Product prd)
+    {
+        delPrd = prd;
+        await _deleteProductModal.ShowAsync();
+    }
+
+    private async Task ShowPreviewProductModal(SultanHome.Entity.Product prd)
+    {
+        previewPrd = prd;
+        if (previewPrd.ImageForWeb != null)
+        {
+            string base64Image = Convert.ToBase64String(previewPrd.ImageForWeb);
+            previewImage = $"data:image/jpeg;base64,{base64Image}";
+        }
+        else
+        {
+            previewImage = null;
+        }
+        await _previewProductModal.ShowAsync();
+    }
+
+    private async Task DeleteProduct()
+    {
+        bool sonuc = await _productService.DeleteProduct(delPrd);
+        if (sonuc)
+        {
+            await HideModal(_deleteProductModal);
+            products = await _productService.GetProducts();
+            ShowSuccesNotify("Ürün başarılı bir şekilde silindi");
+        }
+        else
+        {
+            ShowErrorNotify("Ürün sistemden silinirken bir hata oluştu!");
+        }
+    }
+
+    private void ShowSuccesNotify(string message)
+    {
+        _toastService.Notify(new ToastMessage()
+        {
+            Title = "Başarılı",
+            Message = message,
+            Type = ToastType.Success
+        });
+    }
+
+    private void ShowErrorNotify(string message)
+    {
+        _toastService.Notify(new ToastMessage()
+        {
+            Title = "Hata",
+            Message = message,
+            Type = ToastType.Danger
+        });
+    }
+
+    private async Task HideModal(Modal mdl)
+    {
+        await mdl.HideAsync();
+    }
+}

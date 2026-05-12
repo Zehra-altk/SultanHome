@@ -1,0 +1,93 @@
+﻿using SultanHome.DataAccess;
+using SultanHome.Entity;
+using SultanHome.Tools;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SultanHome.Service
+{
+    public class ProductService : IService<Product>
+    {
+        private static ProductService _instance;
+
+        public static ProductService Instance
+        {
+            get
+            {
+                if (_instance == null)
+                    _instance = new ProductService();
+                return _instance;
+            }
+        }
+
+        public bool Delete(Product entity)
+        {
+            return ProductRepository.Instance.Delete(entity);
+        }
+
+        public List<Product> GetAll()
+        {
+            List<Product> products = ProductRepository.Instance.GetAll();
+            foreach(Product prd in products)
+            {
+                prd.ImageForWeb = FileServer.GetProductFileByByteArray(prd.Id);
+            }
+            return products;
+        }
+
+        public Product GetById(int id)
+        {
+            return ProductRepository.Instance.GetById(id);
+        }
+
+        public bool Insert(Product entity)
+        {
+            bool sonuc = ProductRepository.Instance.Insert(entity);
+            if (sonuc)
+            {
+                if (!string.IsNullOrEmpty(entity.Image))
+                {
+                    FileServer.SaveProductFile(entity.Id, entity.Name, entity.Image);
+                }
+                else if (entity.ImageForWeb != null)
+                {
+                    FileServer.SaveProductFile(entity.Id, entity.Name, entity.ImageForWeb);
+                }
+            }
+            return sonuc;
+        }
+
+        public bool Update(Product entity)
+        {
+            bool sonuc = ProductRepository.Instance.Update(entity);
+            if (sonuc && !string.IsNullOrEmpty(entity.Image))
+            {
+                string oldFilePath = FileServer.GetProductFilePath(entity.Id);
+                if (File.Exists(oldFilePath))
+                {
+                    File.Delete(oldFilePath);
+                }
+                if (!string.IsNullOrEmpty(entity.Image))
+                {
+                    FileServer.SaveProductFile(entity.Id, entity.Name, entity.Image);
+                }
+            }
+            return sonuc;
+        }
+
+        public bool ReduceStock(int productId, int quantity)
+        {
+            Product prd = ProductRepository.Instance.GetById(productId);
+            prd.Stock -= quantity;
+            bool sonuc = ProductRepository.Instance.Update(prd);
+            if (sonuc)
+            {
+                //History'e yazma işlemleri burada yapılabilir.
+            }
+            return sonuc;
+        }
+    }
+}

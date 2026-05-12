@@ -1,0 +1,45 @@
+﻿@layout SultanHome.BlazorUI.Components.Layout.EmptyLayout
+@page "/admin/login"
+@rendermode InteractiveServer
+@using SultanHome.Entity.Dto
+@inject AuthService _authService
+@inject NavigationManager _nav
+
+<PageTitle>SultanHome Yönetim Paneli - Giriş Yap</PageTitle>
+
+<div class="container login-body">
+
+    <div class="form-signin">
+        <h2 class="form-signin-heading">SultanHome Yönetim Paneli</h2>
+        <div class="login-wrap">
+            <input type="text" class="form-control" placeholder="Email" autofocus @bind-value="dto.Email">
+            <input type="password" class="form-control" placeholder="Password" @bind-value="dto.Password">
+            <label class="checkbox">
+                <input type="checkbox" value="remember-me"> Remember me
+                <span class="pull-right">
+                    <a data-toggle="modal" href="#myModal"> Forgot Password?</a>
+
+                </span>
+            </label>
+            <button class="btn btn-lg btn-login btn-block" type="button" @onclick="UserLogin">Sign in</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    UserLoginDto dto = new UserLoginDto() { Email = "", Password = "" };
+
+    public async Task UserLogin()
+    {
+        UserLoginResponseDto response = await _authService.Login(dto);
+        if (response.IsSuccess)
+        {
+            SultanHome.BlazorUI.Tools.AuthState.SetToken(response.Token);
+            _nav.NavigateTo("/admin");
+        }
+        else
+        {
+            //toastr çıkartıcaz
+        }
+    }
+}
