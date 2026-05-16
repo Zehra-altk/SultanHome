@@ -1,0 +1,122 @@
+﻿@page "/detail/{id}"
+@using SultanHome.BlazorUI.Services.Client
+@using SultanHome.BlazorUI.Tools
+@using SultanHome.Entity
+@rendermode InteractiveServer
+@inject ProductClientService _productService
+@inject CartService _cartService
+
+<!-- Start All Title Box -->
+<div class="all-title-box">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2>Shop Detail</h2>
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Shop</a></li>
+                    <li class="breadcrumb-item active">Shop Detail </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End All Title Box -->
+<!-- Start Shop Detail  -->
+<div class="shop-detail-box-main">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-5 col-lg-5 col-md-6">
+                <div id="carousel-example-1" class="single-product-slider carousel slide" data-ride="carousel">
+                    <div class="carousel-inner" role="listbox">
+                        @if (selectedProduct != null)
+                        {
+                            <div class="carousel-item active"> <img class="d-block w-100" src="data:image/jpeg;base64, @Convert.ToBase64String(selectedProduct.ImageForWeb)" alt="First slide"> </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-7 col-lg-7 col-md-6">
+                <div class="single-product-details">
+                    @if (selectedProduct != null)
+                    {
+                        <h2>@selectedProduct.Name</h2>
+                        <h5> <del>₺ @OldPrice()</del> ₺ @selectedProduct.SalesPrice</h5>
+                        <h4>Short Description:</h4>
+                        <p>
+                            @selectedProduct.Description
+                        </p>
+                    }
+                    else
+                    {
+                        <h2>Yükleniyor...</h2>
+                        <h5>Yükleniyor...</h5>
+                    }
+                    <ul>
+                        <li>
+                            <div class="form-group quantity-box">
+                                <label class="control-label">Quantity</label>
+                                <input class="form-control" min="1" max="20" type="number" @bind-value="productQuantity">
+                            </div>
+                        </li>
+                    </ul>
+
+                   
+
+                    <div class="add-to-btn" style="display:flex; justify-content:space-between">
+                        <div class="price-box-bar">
+                            <div class="cart-and-bay-btn">
+                                <a class="btn hvr-hover" data-fancybox-close="" href="#" @onclick="AddToCart"><i class="fas fa-shopping-bag"></i> Add to cart</a>
+                            </div>
+                        </div>
+                        <div class="add-comp">
+                            <a class="btn hvr-hover" href="#"><i class="fas fa-heart"></i> Add to wishlist</a>
+                        </div>
+                        <div class="share-bar">
+                            <a class="btn hvr-hover" href="#"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+                            <a class="btn hvr-hover" href="#"><i class="fab fa-google-plus" aria-hidden="true"></i></a>
+                            <a class="btn hvr-hover" href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+                            <a class="btn hvr-hover" href="#"><i class="fab fa-pinterest-p" aria-hidden="true"></i></a>
+                            <a class="btn hvr-hover" href="#"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+<!-- End Cart -->
+@functions {
+    [Parameter]
+    public string id { get; set; }
+}
+
+@code {
+
+    Product? selectedProduct;
+    int productQuantity = 1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        selectedProduct = await _productService.GetProduct(id);
+    }
+
+    private decimal OldPrice()
+    {
+        if (selectedProduct != null)
+            return selectedProduct.SalesPrice * 1.5m;
+        return 0;
+    }
+
+    private void AddToCart()
+    {
+        CartItem ci = new CartItem
+        {
+            ProductId = selectedProduct.Id,
+            Quantity = productQuantity,
+        };
+        _cartService.AddToCart(ci);
+    }
+}

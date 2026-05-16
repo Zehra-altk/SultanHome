@@ -16,5 +16,11 @@ namespace SultanHome.BlazorUI.Services.Client
             List<Product>? products = await _httpClient.GetFromJsonAsync<List<Product>>("product");
             return products;
         }
+
+        public async Task<Product?> GetProduct(string id)
+        {
+            Product? prd = await _httpClient.GetFromJsonAsync<Product>($"product/GetById/{id}");
+            return prd;
+        }
     }
 }

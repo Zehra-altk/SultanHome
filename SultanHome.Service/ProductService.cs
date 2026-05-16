@@ -31,7 +31,7 @@ namespace SultanHome.Service
         public List<Product> GetAll()
         {
             List<Product> products = ProductRepository.Instance.GetAll();
-            foreach(Product prd in products)
+            foreach (Product prd in products)
             {
                 prd.ImageForWeb = FileServer.GetProductFileByByteArray(prd.Id);
             }
@@ -41,7 +41,7 @@ namespace SultanHome.Service
         public List<Product> GetAllForSite()
         {
             List<Product> products = ProductRepository.Instance.GetAllForSite();
-            foreach(Product prd in products)
+            foreach (Product prd in products)
             {
                 prd.ImageForWeb = FileServer.GetProductFileByByteArray(prd.Id);
             }
@@ -50,7 +50,12 @@ namespace SultanHome.Service
 
         public Product GetById(int id)
         {
-            return ProductRepository.Instance.GetById(id);
+            Product prd = ProductRepository.Instance.GetById(id);
+            if (prd != null)
+            {
+                prd.ImageForWeb = FileServer.GetProductFileByByteArray(prd.Id);
+            }
+            return prd;
         }
 
         public bool Insert(Product entity)
@@ -73,7 +78,7 @@ namespace SultanHome.Service
         public bool Update(Product entity)
         {
             bool sonuc = ProductRepository.Instance.Update(entity);
-            if (sonuc && !string.IsNullOrEmpty(entity.Image))
+            if (sonuc)
             {
                 string oldFilePath = FileServer.GetProductFilePath(entity.Id);
                 if (File.Exists(oldFilePath))
@@ -83,6 +88,10 @@ namespace SultanHome.Service
                 if (!string.IsNullOrEmpty(entity.Image))
                 {
                     FileServer.SaveProductFile(entity.Id, entity.Name, entity.Image);
+                }
+                else if (entity.ImageForWeb != null)
+                {
+                    FileServer.SaveProductFile(entity.Id, entity.Name, entity.ImageForWeb);
                 }
             }
             return sonuc;

@@ -6,11 +6,17 @@ namespace SultanHome.API.Controllers.Client
 {
     public class ProductController : BaseController
     {
-        
-        [HttpGet]        
+
+        [HttpGet]
         public List<Product> GetProducts()
         {
             return ProductService.Instance.GetAllForSite();
+        }
+
+        [HttpGet("GetById/{id}")]
+        public Product GetById(int id)
+        {
+            return ProductService.Instance.GetById(id);
         }
     }
 }

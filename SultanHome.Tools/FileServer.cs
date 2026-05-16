@@ -11,13 +11,17 @@ namespace SultanHome.Tools
     {
         public static string GetProductFilePath(int productId)
         {
-            string[] files = Directory.GetFiles(Path.Combine("Files", "Products", productId.ToString()));
-
-            foreach (string file in files)
+            if (Directory.Exists(Path.Combine("Files", "Products", productId.ToString())))
             {
-                if (!file.Contains("desktop.ini"))
-                    return file;
+                string[] files = Directory.GetFiles(Path.Combine("Files", "Products", productId.ToString()));
+
+                foreach (string file in files)
+                {
+                    if (!file.Contains("desktop.ini"))
+                        return file;
+                }
             }
+
             return string.Empty;
         }
 

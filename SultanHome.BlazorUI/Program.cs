@@ -1,3 +1,4 @@
+using System.Reflection;
 using BlazorBootstrap;
 using SultanHome.BlazorUI.Components;
 using SultanHome.BlazorUI.Services;
@@ -16,13 +17,27 @@ builder.Services.AddHttpClient("api", options =>
     options.BaseAddress = new Uri("https://localhost:44320/api/");
 });
 
-builder.Services.AddScoped<AdminBaseService>();
-builder.Services.AddScoped<ProductsService>();
-builder.Services.AddScoped<CategoryService>();
+var assembly = Assembly.GetExecutingAssembly();
+
+var adminServices = assembly.GetTypes()
+    .Where(t => t.Namespace == "SultanHome.BlazorUI.Services.Admin" && t.IsClass && !t.IsAbstract);
+
+var clientServices = assembly.GetTypes()
+    .Where(t => t.Namespace == "SultanHome.BlazorUI.Services.Client" && t.IsClass && !t.IsAbstract);
+
+var inlineServices = assembly.GetTypes()
+    .Where(t => t.Namespace == "SultanHome.BlazorUI.Services" && t.IsClass && !t.IsAbstract);
+
+IEnumerable<Type> concatTypes = adminServices.Concat(clientServices);
+concatTypes= concatTypes.Concat(inlineServices);
+
+foreach (var service in concatTypes)
+{
+    builder.Services.AddScoped(service);
+}
+
 builder.Services.AddScoped<ModalService>();
 builder.Services.AddScoped<ToastService>();
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<ProductClientService>();
 
 var app = builder.Build();
 
