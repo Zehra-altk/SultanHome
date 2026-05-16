@@ -361,7 +361,3 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-
-*.ini
-desktop.ini
-SultanHome.API/Controllers/Client/desktop.ini
