@@ -1,6 +1,6 @@
 ﻿namespace SultanHome.API
 {
-    public class Test
+    public class Test2
     {
     }
 }
