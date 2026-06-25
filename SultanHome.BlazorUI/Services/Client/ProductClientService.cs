@@ -1,4 +1,5 @@
 ﻿using SultanHome.Entity;
+using SultanHome.Entity.Dto;
 
 namespace SultanHome.BlazorUI.Services.Client
 {
@@ -21,6 +22,26 @@ namespace SultanHome.BlazorUI.Services.Client
         {
             Product? prd = await _httpClient.GetFromJsonAsync<Product>($"product/GetById/{id}");
             return prd;
+        }
+
+        public async Task<List<CartItem>?> GetProductsByCartAsync(List<CartItem> items)
+        {
+            HttpResponseMessage result = await _httpClient.PostAsJsonAsync<List<CartItem>>("product/GetProductsByCart", items);
+            if (result.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                List<Product>? products = await result.Content.ReadFromJsonAsync<List<Product>>();
+                foreach (CartItem ci in items)
+                {
+                    Product? prd = products.FirstOrDefault(x => x.Id == ci.ProductId);
+                    if (prd != null)
+                        ci.Product = prd;
+                }
+                return items;
+            }
+            else
+            {
+                throw new Exception("Ürünler alınırken bir hata oluştu.");
+            }
         }
     }
 }

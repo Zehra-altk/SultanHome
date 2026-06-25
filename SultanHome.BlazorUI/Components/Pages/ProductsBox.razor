@@ -1,7 +1,9 @@
 ﻿@using SultanHome.BlazorUI.Services.Client
 @using SultanHome.Entity
+@using SultanHome.Entity.Dto
 
 @inject ProductClientService _productService
+@inject CartService _cartService
 
 <!-- Start Products  -->
 <div class="products-box">
@@ -27,7 +29,7 @@
         </div>
 
         <div class="row special-list">
-            @foreach(Product prd in products)
+            @foreach (Product prd in products)
             {
                 <div class="col-lg-3 col-md-6 special-grid best-seller">
                     <div class="products-single fix">
@@ -35,7 +37,7 @@
                             <div class="type-lb">
                                 <p class="sale">Sale</p>
                             </div>
-                            @if(prd.ImageForWeb != null)
+                            @if (prd.ImageForWeb != null)
                             {
                                 <img src="data:image/jpeg;base64, @Convert.ToBase64String(prd.ImageForWeb)" class="img-fluid" alt="Image" style="height:260px;width:255px">
                             }
@@ -47,11 +49,11 @@
                                 <ul>
                                     <li>
                                         <a href="/detail/@prd.Id" data-toggle="tooltip" data-placement="right" title="View"><i class="fas fa-eye"></i></a>
-                                        </li>
-                                    
+                                    </li>
+
                                     <li><a href="/Templates/Site/#" data-toggle="tooltip" data-placement="right" title="Add to Wishlist"><i class="far fa-heart"></i></a></li>
                                 </ul>
-                                <a class="cart" href="/Templates/Site/#">Add to Cart</a>
+                                <a class="cart" style="cursor:pointer" @onclick="() => AddToCart(prd)">Add to Cart</a>
                             </div>
                         </div>
                         <div class="why-text">
@@ -61,7 +63,7 @@
                     </div>
                 </div>
             }
-            
+
         </div>
     </div>
 </div>
@@ -72,5 +74,15 @@
     protected override async Task OnInitializedAsync()
     {
         products = await _productService.GetProducts();
+    }
+
+    public async Task AddToCart(Product prd)
+    {
+        CartItem ci = new CartItem()
+        {
+            ProductId = prd.Id,
+            Quantity = 1
+        };
+        await _cartService.AddToCartAsync(ci);
     }
 }

@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@using BlazorBootstrap
+@inject ToastService _toastService
 
 <!-- Site Icons -->
 <link rel="shortcut icon" href="/Templates/Site/images/favicon.ico" type="image/x-icon">
@@ -64,7 +66,7 @@
                     </div>
                     <div class="our-link">
                         <ul>
-                            <li><a href="/Templates/Site/#">My Account</a></li>
+                            <li><a href="/admin/login">My Account</a></li>
                             <li><a href="/Templates/Site/#">Our location</a></li>
                             <li><a href="/Templates/Site/#">Contact Us</a></li>
                         </ul>
@@ -167,9 +169,8 @@
                 <!-- Start Atribute Navigation -->
                 <div class="attr-nav">
                     <ul>
-                        <li class="search"><a href="/Templates/Site/#"><i class="fa fa-search"></i></a></li>
                         <li class="side-menu">
-                            <a href="/Templates/Site/#">
+                            <a href="/cart">
                                 <i class="fa fa-shopping-bag"></i>
                                 <span class="badge">3</span>
                             </a>
@@ -211,7 +212,7 @@
     </header>
     <!-- End Main Top -->
     @Body
-   
+
     <!-- Start Footer  -->
     <footer>
         <div class="footer-main">
@@ -277,6 +278,8 @@
     </div>
     <!-- End copyright  -->
 </div>
+
+<Toasts AutoHide="true" Delay="3000" ShowCloseButton="true" Placement="ToastsPlacement.TopRight"></Toasts>
 
 <!-- ALL JS FILES -->
 <script src="/Templates/Site/js/jquery-3.2.1.min.js"></script>

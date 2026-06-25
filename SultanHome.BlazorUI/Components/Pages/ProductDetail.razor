@@ -1,10 +1,12 @@
 ﻿@page "/detail/{id}"
+@using BlazorBootstrap
 @using SultanHome.BlazorUI.Services.Client
-@using SultanHome.BlazorUI.Tools
+@using SultanHome.Entity.Dto
 @using SultanHome.Entity
 @rendermode InteractiveServer
 @inject ProductClientService _productService
 @inject CartService _cartService
+@inject ToastService _toastService
 
 <!-- Start All Title Box -->
 <div class="all-title-box">
@@ -66,7 +68,7 @@
                     <div class="add-to-btn" style="display:flex; justify-content:space-between">
                         <div class="price-box-bar">
                             <div class="cart-and-bay-btn">
-                                <a class="btn hvr-hover" data-fancybox-close="" href="#" @onclick="AddToCart"><i class="fas fa-shopping-bag"></i> Add to cart</a>
+                                <a class="btn hvr-hover" data-fancybox-close="" @onclick="AddToCart"><i class="fas fa-shopping-bag"></i> Add to cart</a>
                             </div>
                         </div>
                         <div class="add-comp">
@@ -88,6 +90,8 @@
     </div>
 </div>
 <!-- End Cart -->
+
+
 @functions {
     [Parameter]
     public string id { get; set; }
@@ -110,13 +114,13 @@
         return 0;
     }
 
-    private void AddToCart()
+    private async Task AddToCart()
     {
         CartItem ci = new CartItem
         {
             ProductId = selectedProduct.Id,
             Quantity = productQuantity,
         };
-        _cartService.AddToCart(ci);
+        await _cartService.AddToCartAsync(ci);
     }
 }

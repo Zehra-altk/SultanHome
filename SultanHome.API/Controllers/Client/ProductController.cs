@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SultanHome.Entity;
+using SultanHome.Entity.Dto;
 using SultanHome.Service;
 
 namespace SultanHome.API.Controllers.Client
@@ -17,6 +18,12 @@ namespace SultanHome.API.Controllers.Client
         public Product GetById(int id)
         {
             return ProductService.Instance.GetById(id);
+        }
+
+        [HttpPost("GetProductsByCart")]
+        public List<Product> GetProductsByCart(List<CartItem> items)
+        {
+            return ProductService.Instance.GetProductsByCart(items);
         }
     }
 }

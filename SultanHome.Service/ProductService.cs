@@ -1,5 +1,6 @@
 ﻿using SultanHome.DataAccess;
 using SultanHome.Entity;
+using SultanHome.Entity.Dto;
 using SultanHome.Tools;
 using System;
 using System.Collections.Generic;
@@ -107,6 +108,20 @@ namespace SultanHome.Service
                 //History'e yazma işlemleri burada yapılabilir.
             }
             return sonuc;
+        }
+
+        public List<Product> GetProductsByCart(List<CartItem> items)
+        {
+            List<Product> products = new List<Product>();
+            foreach (CartItem ci in items)
+            {
+                Product prd = GetById(ci.ProductId);
+                if (prd != null)
+                {
+                    products.Add(prd);
+                }
+            }
+            return products;
         }
     }
 }
